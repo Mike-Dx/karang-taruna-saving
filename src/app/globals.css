@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  /* Ledger palette: cool paper, deep pine ink, brass accent */
+  --color-paper: #f5f6f3;
+  --color-surface: #ffffff;
+  --color-ink: #17241f;
+  --color-ink-soft: #5b6a63;
+  --color-line: #dde3dd;
+  --color-pine: #0e5c49;
+  --color-pine-dark: #0a4437;
+  --color-pine-soft: #e3efe9;
+  --color-brass: #b98a2f;
+  --color-brass-soft: #f7efdc;
+  --color-danger: #b3402f;
+  --color-danger-soft: #f9e8e4;
+
+  --font-display: var(--font-display), ui-sans-serif, sans-serif;
+  --font-body: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-money: var(--font-money), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Amounts are always set in the money face with tabular figures */
+.money {
+  font-family: var(--font-money);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Ruled rows, like a passbook */
+.ledger-row {
+  border-bottom: 1px solid var(--color-line);
+}
+
+::selection {
+  background: var(--color-pine-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

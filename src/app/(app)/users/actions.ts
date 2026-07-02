@@ -1,0 +1,143 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireProfile } from "@/lib/auth";
+import { canManageUsers } from "@/lib/types";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export type UserActionState = { error?: string; ok?: boolean } | null;
+
+async function requireSuperadmin() {
+  const profile = await requireProfile();
+  if (!canManageUsers(profile.role)) {
+    throw new Error("Only the superadmin can manage users.");
+  }
+  return profile;
+}
+
+const createUserSchema = z.object({
+  full_name: z.string().trim().min(2, "Name is too short"),
+  email: z.string().email("Enter a valid email"),
+  password: z.string().min(8, "Password needs at least 8 characters"),
+  role: z.enum(["superadmin", "admin", "member"]),
+});
+
+export async function createUser(
+  _prev: UserActionState,
+  formData: FormData
+): Promise<UserActionState> {
+  try {
+    await requireSuperadmin();
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+
+  const parsed = createUserSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.errors[0].message };
+
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.createUser({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    email_confirm: true,
+    user_metadata: { full_name: parsed.data.full_name },
+  });
+  if (error) return { error: error.message };
+
+  // The signup trigger created the profile as 'member' — set requested role.
+  const { error: profileError } = await admin
+    .from("profiles")
+    .update({ full_name: parsed.data.full_name, role: parsed.data.role })
+    .eq("id", data.user.id);
+  if (profileError) return { error: profileError.message };
+
+  revalidatePath("/users");
+  return { ok: true };
+}
+
+const updateUserSchema = z.object({
+  id: z.string().uuid(),
+  full_name: z.string().trim().min(2, "Name is too short"),
+  role: z.enum(["superadmin", "admin", "member"]),
+  is_active: z.coerce.boolean(),
+  password: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v === "" || v.length >= 8, {
+      message: "New password needs at least 8 characters",
+    }),
+});
+
+export async function updateUser(
+  _prev: UserActionState,
+  formData: FormData
+): Promise<UserActionState> {
+  let me;
+  try {
+    me = await requireSuperadmin();
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+
+  const parsed = updateUserSchema.safeParse({
+    ...Object.fromEntries(formData),
+    is_active: formData.get("is_active") === "on",
+  });
+  if (!parsed.success) return { error: parsed.error.errors[0].message };
+
+  const { id, full_name, role, is_active, password } = parsed.data;
+
+  if (id === me.id && (role !== "superadmin" || !is_active)) {
+    return { error: "You can't demote or deactivate your own account." };
+  }
+
+  const admin = createAdminClient();
+
+  const { error: profileError } = await admin
+    .from("profiles")
+    .update({ full_name, role, is_active })
+    .eq("id", id);
+  if (profileError) return { error: profileError.message };
+
+  if (password) {
+    const { error: pwError } = await admin.auth.admin.updateUserById(id, {
+      password,
+    });
+    if (pwError) return { error: pwError.message };
+  }
+
+  revalidatePath("/users");
+  return { ok: true };
+}
+
+export async function deleteUser(id: string): Promise<{ error?: string }> {
+  let me;
+  try {
+    me = await requireSuperadmin();
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+
+  if (id === me.id) return { error: "You can't delete your own account." };
+
+  const admin = createAdminClient();
+
+  // Refuse if the member still has deposits — deactivate instead, so history stays intact.
+  const { count } = await admin
+    .from("savings")
+    .select("id", { count: "exact", head: true })
+    .eq("member_id", id);
+
+  if (count && count > 0) {
+    return {
+      error: `This member has ${count} recorded deposits. Deactivate them instead of deleting, so the ledger history stays intact.`,
+    };
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(id);
+  if (error) return { error: error.message };
+
+  revalidatePath("/users");
+  return {};
+}

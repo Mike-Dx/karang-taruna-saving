@@ -1,0 +1,79 @@
+# Buku Kas — Group Savings
+
+A group savings app: admins record deposits members hand over (cash, bank
+transfer, or e-wallet); everyone can see the ledger according to their role.
+
+**Stack:** Next.js 15 (App Router) · Supabase (Postgres + Auth + RLS) ·
+Tailwind CSS v4 · TanStack Table · exceljs / jspdf / html-to-image
+
+## Features
+
+- Record deposits: member, amount, date, via (cash / transfer / e-wallet), note
+- Full list with search, member / method / date-range filters, column sorting
+- Per-member totals with deposit count and last-deposit date
+- Group total widget (exportable as a PNG)
+- Export the filtered list to Excel, PDF, or image
+- Email + password login with three roles:
+  - **member** — sees only their own deposits and total
+  - **admin** — records/edits/deletes deposits for everyone
+  - **superadmin** — admin + full user CRUD (create, edit role/password, deactivate, delete)
+- Role enforcement in two layers: server actions **and** Postgres Row Level Security
+
+## 1. Supabase setup (~5 minutes)
+
+1. Create a project at [supabase.com](https://supabase.com) (free tier is fine).
+2. Open **SQL Editor**, paste the entire contents of `supabase/schema.sql`, run it.
+3. Go to **Authentication → Users → Add user**: create your own account
+   (email + password, tick *Auto Confirm User*).
+4. Back in SQL Editor, promote yourself:
+
+   ```sql
+   update public.profiles set role = 'superadmin'
+   where full_name = 'your@email.com';
+   ```
+
+5. Grab your keys from **Project Settings → API**.
+
+## 2. Run locally
+
+```bash
+cp .env.example .env.local   # fill in the three values
+npm install
+npm run dev
+```
+
+Sign in at http://localhost:3000 with the account from step 3 — then create
+every other user from the **Users** page inside the app.
+
+## 3. Deploy to Vercel
+
+1. Push this folder to a Git repo, import it in Vercel.
+2. Add the three environment variables from `.env.example`
+   (Project → Settings → Environment Variables).
+3. Deploy. No other config needed.
+
+> `SUPABASE_SERVICE_ROLE_KEY` has no `NEXT_PUBLIC_` prefix on purpose — it must
+> never reach the browser. It is only used inside server actions for user CRUD.
+
+## Project map
+
+```
+supabase/schema.sql              tables, trigger, RLS policies, totals view
+src/middleware.ts                session refresh + login redirect
+src/lib/supabase/{client,server,admin}.ts
+src/lib/{auth,types,format,export}.ts
+src/app/(auth)/login/            sign-in page
+src/app/(app)/dashboard/         total widget + per-member totals
+src/app/(app)/savings/           list · new · [id]/edit + server actions
+src/app/(app)/users/             superadmin user CRUD + server actions
+src/components/                  table, forms, dashboard, UI primitives
+```
+
+## Notes & conventions
+
+- Amounts are stored as `numeric(15,2)` and displayed as IDR
+  (`Intl.NumberFormat("id-ID")`). Change `src/lib/format.ts` for another currency.
+- Deleting a user who already has deposits is blocked — deactivate instead, so
+  the ledger history stays intact.
+- Members are read-only by design: RLS only lets `admin`/`superadmin` write to
+  `savings`, even if someone calls the Supabase API directly with the anon key.

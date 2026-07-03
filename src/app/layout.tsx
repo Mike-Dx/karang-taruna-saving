@@ -21,6 +21,9 @@ export default function RootLayout({
     <html lang="en">
       <body
         className={`${display.variable} ${body.variable} ${money.variable} antialiased`}
+        // Browser extensions (e.g. ColorZilla adds cz-shortcut-listen) inject
+        // attributes on <body> before hydration; suppress that one-level warning.
+        suppressHydrationWarning
       >
         {children}
       </body>

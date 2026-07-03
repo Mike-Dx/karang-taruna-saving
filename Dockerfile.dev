@@ -1,0 +1,16 @@
+# Development image — hot reload via `next dev`.
+# For production you'd use a multi-stage build; this is tuned for local iteration.
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install deps first so this layer caches unless package.json changes.
+COPY package.json package-lock.json* ./
+RUN npm install
+
+# Source is bind-mounted at runtime (see compose), so we don't COPY it here.
+
+EXPOSE 3000
+
+# Bind to 0.0.0.0 so the container port is reachable from the host.
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]

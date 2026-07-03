@@ -151,11 +151,12 @@ function CreateUserForm() {
           />
         </div>
         <div>
-          <Label htmlFor="new-email">Email</Label>
-          <Input id="new-email" name="email" type="email" required />
+          <Label htmlFor="new-email">Email (optional)</Label>
+          <Input id="new-email" name="email" type="email" />
           <p className="mt-1 text-xs text-ink-soft">
-            Used internally by Supabase — the member signs in with their
-            username, not this email.
+            The member signs in with their username, not email. Leave blank and
+            we&rsquo;ll generate a placeholder — password resets are done here,
+            not by email.
           </p>
         </div>
         <div>
@@ -165,8 +166,8 @@ function CreateUserForm() {
             name="password"
             type="text"
             required
-            minLength={8}
-            placeholder="At least 8 characters"
+            minLength={6}
+            placeholder="At least 6 characters"
             autoComplete="off"
           />
         </div>
@@ -186,7 +187,7 @@ function CreateUserForm() {
         )}
         {state?.ok && (
           <p className="rounded-md bg-pine-soft px-3 py-2 text-xs text-pine-dark">
-            User created. Share the email and password with them.
+            User created. Share the username and password with them.
           </p>
         )}
 
@@ -276,7 +277,7 @@ function EditUserForm({
             id="edit-password"
             name="password"
             type="text"
-            minLength={8}
+            minLength={6}
             placeholder="Leave blank to keep current"
             autoComplete="off"
           />

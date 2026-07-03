@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { KeyRound } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/types";
 import { NavLinks } from "@/components/nav-links";
@@ -26,6 +28,14 @@ export default async function AppLayout({
                 {ROLE_LABELS[profile.role]}
               </Badge>
             </div>
+            <Link
+              href="/account"
+              title="Account & password"
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-pine-soft hover:text-pine-dark focus-visible:outline-2 focus-visible:outline-pine"
+            >
+              <KeyRound size={15} />
+              <span className="hidden sm:inline">Account</span>
+            </Link>
             <SignOutButton />
           </div>
         </div>

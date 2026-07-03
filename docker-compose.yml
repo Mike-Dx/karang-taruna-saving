@@ -1,0 +1,25 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: group-savings-web
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind-mount source for hot reload…
+      - .:/app
+      # …but keep the container's own node_modules and .next
+      # (anonymous volumes shadow the host so a host node_modules
+      #  built for another OS can't leak in).
+      - /app/node_modules
+      - /app/.next
+    environment:
+      # Makes file-watching reliable inside Docker on macOS/Windows.
+      - WATCHPACK_POLLING=true
+    # Note: we deliberately do NOT use `env_file` here. Next.js loads
+    # .env.local itself (the folder is bind-mounted above), and its dotenv
+    # parser strips quotes and handles CRLF line endings correctly —
+    # unlike Docker's stricter env_file parsing, which can append a stray
+    # \r to each value and break Supabase auth locally.
+    restart: unless-stopped

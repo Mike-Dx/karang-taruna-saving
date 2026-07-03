@@ -14,6 +14,10 @@ export function formatDate(value: string | null | undefined) {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    // saved_at is a date-only column; pin UTC so the stored calendar date
+    // renders identically on server and client regardless of their timezones
+    // (otherwise SSR/client disagree → React hydration mismatch).
+    timeZone: "UTC",
   }).format(new Date(value));
 }
 

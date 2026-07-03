@@ -47,6 +47,32 @@ npm run dev
 Sign in at http://localhost:3000 with the account from step 3 — then create
 every other user from the **Users** page inside the app.
 
+### Or run it in Docker (points at the same cloud Supabase)
+
+Requires Docker Desktop. Uses `.env.local`, so create it first (same three
+keys as above).
+
+```bash
+cp .env.example .env.local   # fill in your Supabase values
+docker compose up --build
+```
+
+Open http://localhost:3000. This runs `next dev` inside the container with hot
+reload — edit files on your machine and the browser refreshes automatically.
+
+Common commands:
+
+```bash
+docker compose up            # start (after first build)
+docker compose up --build    # rebuild after changing package.json
+docker compose down          # stop and remove the container
+docker compose logs -f web   # follow logs
+```
+
+If you add a dependency (change `package.json`), rerun with `--build` so the
+container reinstalls. The container keeps its own `node_modules`, so your host
+folder and the container never fight over native binaries.
+
 ## 3. Deploy to Vercel
 
 1. Push this folder to a Git repo, import it in Vercel.

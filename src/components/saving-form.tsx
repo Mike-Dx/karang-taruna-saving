@@ -7,6 +7,12 @@ import { today } from "@/lib/format";
 import type { SavingActionState } from "@/app/(app)/savings/actions";
 import { Button, Card, Input, Label, Select } from "@/components/ui";
 
+const VIA_OPTIONS = [
+  { value: "cash", label: "Cash" },
+  { value: "transfer", label: "Bank transfer" },
+  { value: "ewallet", label: "E-wallet" },
+] as const;
+
 export function SavingForm({
   members,
   action,
@@ -71,14 +77,29 @@ export function SavingForm({
           </div>
         </div>
 
-        <div>
-          <Label htmlFor="via">Received via</Label>
-          <Select id="via" name="via" required defaultValue={initial?.via ?? "cash"}>
-            <option value="cash">Cash</option>
-            <option value="transfer">Bank transfer</option>
-            <option value="ewallet">E-wallet</option>
-          </Select>
-        </div>
+        <fieldset>
+          <legend className="mb-1.5 block text-xs font-medium text-ink-soft">
+            Received via
+          </legend>
+          <div className="grid grid-cols-3 gap-2">
+            {VIA_OPTIONS.map((opt) => (
+              <label
+                key={opt.value}
+                className="flex cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink-soft transition-colors hover:border-pine has-[:checked]:border-pine has-[:checked]:bg-pine-soft has-[:checked]:font-medium has-[:checked]:text-pine-dark has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-pine/30"
+              >
+                <input
+                  type="radio"
+                  name="via"
+                  value={opt.value}
+                  required
+                  defaultChecked={(initial?.via ?? "cash") === opt.value}
+                  className="sr-only"
+                />
+                {opt.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <div>
           <Label htmlFor="note">Note (optional)</Label>

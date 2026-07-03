@@ -29,8 +29,17 @@ const usernameField = z
 const createUserSchema = z.object({
   full_name: z.string().trim().min(2, "Name is too short"),
   username: usernameField,
-  email: z.string().email("Enter a valid email"),
-  password: z.string().min(8, "Password needs at least 8 characters"),
+  // Email is optional. Members sign in by username and never receive mail,
+  // but Supabase Auth requires a unique identifier — so when this is left
+  // blank we synthesize `username@noemail.invalid` below.
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine((v) => v === "" || z.string().email().safeParse(v).success, {
+      message: "Enter a valid email or leave it blank",
+    }),
+  password: z.string().min(6, "Password needs at least 6 characters"),
   role: z.enum(["superadmin", "admin", "member"]),
 });
 
@@ -47,9 +56,13 @@ export async function createUser(
   const parsed = createUserSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.errors[0].message };
 
+  // username is already validated to /^[a-z0-9_.]+$/, so it's a safe local part.
+  const email =
+    parsed.data.email || `${parsed.data.username}@noemail.invalid`;
+
   const admin = createAdminClient();
   const { data, error } = await admin.auth.admin.createUser({
-    email: parsed.data.email,
+    email,
     password: parsed.data.password,
     email_confirm: true,
     user_metadata: {
@@ -89,8 +102,8 @@ const updateUserSchema = z.object({
   password: z
     .string()
     .transform((v) => v.trim())
-    .refine((v) => v === "" || v.length >= 8, {
-      message: "New password needs at least 8 characters",
+    .refine((v) => v === "" || v.length >= 6, {
+      message: "New password needs at least 6 characters",
     }),
 });
 

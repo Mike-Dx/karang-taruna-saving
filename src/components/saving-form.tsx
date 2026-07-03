@@ -4,13 +4,14 @@ import { useActionState } from "react";
 import Link from "next/link";
 import type { Profile, Saving } from "@/lib/types";
 import { today } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/context";
 import type { SavingActionState } from "@/app/(app)/savings/actions";
 import { Button, Card, Input, Label, Select } from "@/components/ui";
 
 const VIA_OPTIONS = [
-  { value: "cash", label: "Cash" },
-  { value: "transfer", label: "Bank transfer" },
-  { value: "ewallet", label: "E-wallet" },
+  { value: "cash", labelKey: "via.cash" },
+  { value: "transfer", labelKey: "via.transferLong" },
+  { value: "ewallet", labelKey: "via.ewallet" },
 ] as const;
 
 export function SavingForm({
@@ -26,12 +27,13 @@ export function SavingForm({
   initial?: Saving;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
+  const { t } = useI18n();
 
   return (
     <Card className="max-w-lg p-6">
       <form action={formAction} className="space-y-4">
         <div>
-          <Label htmlFor="member_id">Member</Label>
+          <Label htmlFor="member_id">{t("form.member")}</Label>
           <Select
             id="member_id"
             name="member_id"
@@ -39,7 +41,7 @@ export function SavingForm({
             defaultValue={initial?.member_id ?? ""}
           >
             <option value="" disabled>
-              Choose a member…
+              {t("form.chooseMember")}
             </option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
@@ -51,7 +53,7 @@ export function SavingForm({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label htmlFor="amount">Amount (IDR)</Label>
+            <Label htmlFor="amount">{t("form.amountIDR")}</Label>
             <Input
               id="amount"
               name="amount"
@@ -66,7 +68,7 @@ export function SavingForm({
             />
           </div>
           <div>
-            <Label htmlFor="saved_at">Date</Label>
+            <Label htmlFor="saved_at">{t("form.date")}</Label>
             <Input
               id="saved_at"
               name="saved_at"
@@ -79,7 +81,7 @@ export function SavingForm({
 
         <fieldset>
           <legend className="mb-1.5 block text-xs font-medium text-ink-soft">
-            Received via
+            {t("form.receivedVia")}
           </legend>
           <div className="grid grid-cols-3 gap-2">
             {VIA_OPTIONS.map((opt) => (
@@ -95,18 +97,18 @@ export function SavingForm({
                   defaultChecked={(initial?.via ?? "cash") === opt.value}
                   className="sr-only"
                 />
-                {opt.label}
+                {t(opt.labelKey)}
               </label>
             ))}
           </div>
         </fieldset>
 
         <div>
-          <Label htmlFor="note">Note (optional)</Label>
+          <Label htmlFor="note">{t("form.noteOptional")}</Label>
           <Input
             id="note"
             name="note"
-            placeholder="e.g. arisan minggu ke-3"
+            placeholder={t("form.notePlaceholder")}
             defaultValue={initial?.note ?? ""}
           />
         </div>
@@ -120,14 +122,14 @@ export function SavingForm({
         <div className="flex gap-2 pt-2">
           <Button type="submit" disabled={pending}>
             {pending
-              ? "Saving…"
+              ? t("form.saving")
               : initial
-                ? "Save changes"
-                : "Record deposit"}
+                ? t("form.saveChanges")
+                : t("form.recordDeposit")}
           </Button>
           <Link href="/savings">
             <Button type="button" variant="ghost">
-              Cancel
+              {t("form.cancel")}
             </Button>
           </Link>
         </div>

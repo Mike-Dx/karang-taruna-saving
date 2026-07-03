@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import type { Profile, Role } from "@/lib/types";
-import { ROLE_LABELS } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/context";
 import {
   createUser,
   deleteUser,
@@ -21,11 +21,12 @@ export function UsersManager({
   users: UserRow[];
   myId: string;
 }) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState<UserRow | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleDelete(user: UserRow) {
-    if (!confirm(`Delete ${user.full_name}? This removes their login.`)) return;
+    if (!confirm(t("users.deleteConfirm", { name: user.full_name }))) return;
     startTransition(async () => {
       const res = await deleteUser(user.id);
       if (res.error) alert(res.error);
@@ -35,10 +36,8 @@ export function UsersManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Users</h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          Add group members and control who can record deposits.
-        </p>
+        <h1 className="text-2xl font-semibold">{t("users.title")}</h1>
+        <p className="mt-1 text-sm text-ink-soft">{t("users.subtitle")}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -47,11 +46,11 @@ export function UsersManager({
           <table className="w-full text-sm">
             <thead>
               <tr className="ledger-row bg-paper/60 text-left text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Username</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">{t("users.colName")}</th>
+                <th className="px-4 py-3">{t("users.colUsername")}</th>
+                <th className="px-4 py-3">{t("users.colEmail")}</th>
+                <th className="px-4 py-3">{t("users.colRole")}</th>
+                <th className="px-4 py-3">{t("users.colStatus")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -61,7 +60,9 @@ export function UsersManager({
                   <td className="px-4 py-3 font-medium">
                     {u.full_name}
                     {u.id === myId && (
-                      <span className="ml-2 text-xs text-ink-soft">(you)</span>
+                      <span className="ml-2 text-xs text-ink-soft">
+                        {t("users.you")}
+                      </span>
                     )}
                   </td>
                   <td className="money px-4 py-3 text-ink-soft">
@@ -70,12 +71,12 @@ export function UsersManager({
                   <td className="px-4 py-3 text-ink-soft">{u.email}</td>
                   <td className="px-4 py-3">
                     <Badge tone={u.role === "member" ? "neutral" : "pine"}>
-                      {ROLE_LABELS[u.role]}
+                      {t(`role.${u.role}`)}
                     </Badge>
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={u.is_active ? "pine" : "danger"}>
-                      {u.is_active ? "Active" : "Inactive"}
+                      {u.is_active ? t("users.active") : t("users.inactive")}
                     </Badge>
                   </td>
                   <td className="px-4 py-3">
@@ -83,7 +84,7 @@ export function UsersManager({
                       <button
                         onClick={() => setEditing(u)}
                         className="rounded p-1.5 text-ink-soft hover:bg-pine-soft hover:text-pine"
-                        title="Edit"
+                        title={t("users.edit")}
                       >
                         <Pencil size={14} />
                       </button>
@@ -92,7 +93,7 @@ export function UsersManager({
                           onClick={() => handleDelete(u)}
                           disabled={isPending}
                           className="rounded p-1.5 text-ink-soft hover:bg-danger-soft hover:text-danger disabled:opacity-50"
-                          title="Delete"
+                          title={t("users.delete")}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -122,6 +123,7 @@ export function UsersManager({
 }
 
 function CreateUserForm() {
+  const { t } = useI18n();
   const [state, formAction, pending] = useActionState<
     UserActionState,
     FormData
@@ -130,16 +132,16 @@ function CreateUserForm() {
   return (
     <Card className="self-start p-5">
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">
-        <UserPlus size={15} /> Add user
+        <UserPlus size={15} /> {t("users.addUser")}
       </h2>
       {/* key resets the form after a successful create */}
       <form action={formAction} key={state?.ok ? Date.now() : "form"} className="space-y-3">
         <div>
-          <Label htmlFor="new-name">Full name</Label>
+          <Label htmlFor="new-name">{t("users.fullName")}</Label>
           <Input id="new-name" name="full_name" required placeholder="Siti Rahma" />
         </div>
         <div>
-          <Label htmlFor="new-username">Username</Label>
+          <Label htmlFor="new-username">{t("users.username")}</Label>
           <Input
             id="new-username"
             name="username"
@@ -151,32 +153,28 @@ function CreateUserForm() {
           />
         </div>
         <div>
-          <Label htmlFor="new-email">Email (optional)</Label>
+          <Label htmlFor="new-email">{t("users.emailOptional")}</Label>
           <Input id="new-email" name="email" type="email" />
-          <p className="mt-1 text-xs text-ink-soft">
-            The member signs in with their username, not email. Leave blank and
-            we&rsquo;ll generate a placeholder — password resets are done here,
-            not by email.
-          </p>
+          <p className="mt-1 text-xs text-ink-soft">{t("users.emailHelp")}</p>
         </div>
         <div>
-          <Label htmlFor="new-password">Password</Label>
+          <Label htmlFor="new-password">{t("users.password")}</Label>
           <Input
             id="new-password"
             name="password"
             type="text"
             required
             minLength={6}
-            placeholder="At least 6 characters"
+            placeholder={t("users.passwordMin")}
             autoComplete="off"
           />
         </div>
         <div>
-          <Label htmlFor="new-role">Role</Label>
+          <Label htmlFor="new-role">{t("users.role")}</Label>
           <Select id="new-role" name="role" defaultValue="member">
-            <option value="member">Member — sees only their own savings</option>
-            <option value="admin">Admin — records deposits for everyone</option>
-            <option value="superadmin">Superadmin — admin + manages users</option>
+            <option value="member">{t("users.roleMemberOpt")}</option>
+            <option value="admin">{t("users.roleAdminOpt")}</option>
+            <option value="superadmin">{t("users.roleSuperadminOpt")}</option>
           </Select>
         </div>
 
@@ -187,12 +185,12 @@ function CreateUserForm() {
         )}
         {state?.ok && (
           <p className="rounded-md bg-pine-soft px-3 py-2 text-xs text-pine-dark">
-            User created. Share the username and password with them.
+            {t("users.created")}
           </p>
         )}
 
         <Button type="submit" disabled={pending} className="w-full">
-          {pending ? "Creating…" : "Create user"}
+          {pending ? t("users.creating") : t("users.createUser")}
         </Button>
       </form>
     </Card>
@@ -208,6 +206,7 @@ function EditUserForm({
   isSelf: boolean;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [state, formAction, pending] = useActionState<
     UserActionState,
     FormData
@@ -221,12 +220,12 @@ function EditUserForm({
     <Card className="self-start p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">
-          <Pencil size={14} /> Edit {user.full_name}
+          <Pencil size={14} /> {t("users.editUser", { name: user.full_name })}
         </h2>
         <button
           onClick={onClose}
           className="rounded p-1 text-ink-soft hover:bg-paper"
-          title="Close"
+          title={t("users.close")}
         >
           <X size={16} />
         </button>
@@ -235,7 +234,7 @@ function EditUserForm({
       <form action={formAction} className="space-y-3">
         <input type="hidden" name="id" value={user.id} />
         <div>
-          <Label htmlFor="edit-name">Full name</Label>
+          <Label htmlFor="edit-name">{t("users.fullName")}</Label>
           <Input
             id="edit-name"
             name="full_name"
@@ -244,7 +243,7 @@ function EditUserForm({
           />
         </div>
         <div>
-          <Label htmlFor="edit-username">Username</Label>
+          <Label htmlFor="edit-username">{t("users.username")}</Label>
           <Input
             id="edit-username"
             name="username"
@@ -256,29 +255,29 @@ function EditUserForm({
           />
         </div>
         <div>
-          <Label htmlFor="edit-role">Role</Label>
+          <Label htmlFor="edit-role">{t("users.role")}</Label>
           <Select
             id="edit-role"
             name="role"
             defaultValue={user.role}
             disabled={isSelf}
           >
-            <option value="member">Member</option>
-            <option value="admin">Admin</option>
-            <option value="superadmin">Superadmin</option>
+            <option value="member">{t("role.member")}</option>
+            <option value="admin">{t("role.admin")}</option>
+            <option value="superadmin">{t("role.superadmin")}</option>
           </Select>
           {isSelf && (
             <input type="hidden" name="role" value={user.role} />
           )}
         </div>
         <div>
-          <Label htmlFor="edit-password">New password (optional)</Label>
+          <Label htmlFor="edit-password">{t("users.newPasswordOptional")}</Label>
           <Input
             id="edit-password"
             name="password"
             type="text"
             minLength={6}
-            placeholder="Leave blank to keep current"
+            placeholder={t("users.keepCurrent")}
             autoComplete="off"
           />
         </div>
@@ -290,7 +289,7 @@ function EditUserForm({
             disabled={isSelf}
             className="h-4 w-4 accent-pine"
           />
-          Active — can sign in
+          {t("users.activeCanSignIn")}
           {isSelf && (
             <input type="hidden" name="is_active" value="on" />
           )}
@@ -303,7 +302,7 @@ function EditUserForm({
         )}
 
         <Button type="submit" disabled={pending} className="w-full">
-          {pending ? "Saving…" : "Save changes"}
+          {pending ? t("users.saving") : t("users.saveChanges")}
         </Button>
       </form>
     </Card>

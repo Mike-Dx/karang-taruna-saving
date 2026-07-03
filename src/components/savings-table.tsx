@@ -12,7 +12,7 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import type { SavingRow, Via } from "@/lib/types";
-import { VIA_LABELS } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/context";
 import { formatDate, formatMoney } from "@/lib/format";
 import { exportExcel, exportImage, exportPdf } from "@/lib/export";
 import { deleteSaving } from "@/app/(app)/savings/actions";
@@ -37,6 +37,7 @@ export function SavingsTable({
   rows: SavingRow[];
   canManage: boolean;
 }) {
+  const { t } = useI18n();
   const tableRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState("");
@@ -79,37 +80,37 @@ export function SavingsTable({
     () => [
       col.accessor((r) => r.member?.full_name ?? "—", {
         id: "member",
-        header: "Member",
+        header: t("table.colMember"),
         cell: (info) => <span className="font-medium">{info.getValue()}</span>,
       }),
       col.accessor((r) => Number(r.amount), {
         id: "amount",
-        header: "Amount",
+        header: t("table.colAmount"),
         cell: (info) => (
           <span className="money">{formatMoney(info.getValue())}</span>
         ),
       }),
       col.accessor("saved_at", {
-        header: "Date",
+        header: t("table.colDate"),
         cell: (info) => formatDate(info.getValue()),
       }),
       col.accessor("via", {
-        header: "Via",
+        header: t("table.colVia"),
         cell: (info) => (
           <Badge tone={viaTone(info.getValue())}>
-            {VIA_LABELS[info.getValue()]}
+            {t(`via.${info.getValue()}`)}
           </Badge>
         ),
       }),
       col.accessor("note", {
-        header: "Note",
+        header: t("table.colNote"),
         enableSorting: false,
         cell: (info) => (
           <span className="text-ink-soft">{info.getValue() || ""}</span>
         ),
       }),
     ],
-    []
+    [t]
   );
 
   const table = useReactTable({
@@ -123,7 +124,7 @@ export function SavingsTable({
   });
 
   function handleDelete(id: string) {
-    if (!confirm("Delete this deposit? This can't be undone.")) return;
+    if (!confirm(t("table.deleteConfirm"))) return;
     startTransition(async () => {
       const res = await deleteSaving(id);
       if (res.error) alert(res.error);
@@ -138,18 +139,18 @@ export function SavingsTable({
       <Card className="grid grid-cols-2 gap-3 p-4 md:grid-cols-6">
         <div className="col-span-2">
           <Input
-            placeholder="Search member, note, amount…"
+            placeholder={t("table.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search"
+            aria-label={t("table.search")}
           />
         </div>
         <Select
           value={memberFilter}
           onChange={(e) => setMemberFilter(e.target.value)}
-          aria-label="Filter by member"
+          aria-label={t("table.filterByMember")}
         >
-          <option value="">All members</option>
+          <option value="">{t("table.allMembers")}</option>
           {members.map(([id, name]) => (
             <option key={id} value={id}>
               {name}
@@ -159,31 +160,31 @@ export function SavingsTable({
         <Select
           value={viaFilter}
           onChange={(e) => setViaFilter(e.target.value as "" | Via)}
-          aria-label="Filter by payment method"
+          aria-label={t("table.filterByMethod")}
         >
-          <option value="">All methods</option>
-          <option value="cash">Cash</option>
-          <option value="transfer">Transfer</option>
-          <option value="ewallet">E-wallet</option>
+          <option value="">{t("table.allMethods")}</option>
+          <option value="cash">{t("via.cash")}</option>
+          <option value="transfer">{t("via.transfer")}</option>
+          <option value="ewallet">{t("via.ewallet")}</option>
         </Select>
         <Input
           type="date"
           value={dateFrom}
           onChange={(e) => setDateFrom(e.target.value)}
-          aria-label="From date"
+          aria-label={t("table.fromDate")}
         />
         <Input
           type="date"
           value={dateTo}
           onChange={(e) => setDateTo(e.target.value)}
-          aria-label="To date"
+          aria-label={t("table.toDate")}
         />
       </Card>
 
       {/* Export toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-ink-soft">
-          {filtered.length} of {rows.length} entries ·{" "}
+          {t("table.summary", { shown: filtered.length, total: rows.length })} ·{" "}
           <span className="money font-medium text-ink">
             {formatMoney(total)}
           </span>
@@ -194,14 +195,14 @@ export function SavingsTable({
             size="sm"
             onClick={() => exportExcel(sortedRows)}
           >
-            <FileSpreadsheet size={14} /> Excel
+            <FileSpreadsheet size={14} /> {t("table.excel")}
           </Button>
           <Button
             variant="secondary"
             size="sm"
             onClick={() => exportPdf(sortedRows)}
           >
-            <FileText size={14} /> PDF
+            <FileText size={14} /> {t("table.pdf")}
           </Button>
           <Button
             variant="secondary"
@@ -210,7 +211,7 @@ export function SavingsTable({
               tableRef.current && exportImage(tableRef.current, "savings")
             }
           >
-            <FileImage size={14} /> Image
+            <FileImage size={14} /> {t("table.image")}
           </Button>
         </div>
       </div>
@@ -262,8 +263,7 @@ export function SavingsTable({
                     colSpan={canManage ? 6 : 5}
                     className="px-4 py-12 text-center text-sm text-ink-soft"
                   >
-                    No deposits match these filters. Clear a filter or record
-                    the first deposit.
+                    {t("table.noMatch")}
                   </td>
                 </tr>
               )}
@@ -280,7 +280,7 @@ export function SavingsTable({
                         <Link
                           href={`/savings/${row.original.id}/edit`}
                           className="rounded p-1.5 text-ink-soft hover:bg-pine-soft hover:text-pine"
-                          title="Edit"
+                          title={t("table.edit")}
                         >
                           <Pencil size={14} />
                         </Link>
@@ -288,7 +288,7 @@ export function SavingsTable({
                           onClick={() => handleDelete(row.original.id)}
                           disabled={isPending}
                           className="rounded p-1.5 text-ink-soft hover:bg-danger-soft hover:text-danger disabled:opacity-50"
-                          title="Delete"
+                          title={t("table.delete")}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -302,7 +302,7 @@ export function SavingsTable({
               <tfoot>
                 <tr className="bg-pine-soft/50">
                   <td className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-pine-dark">
-                    Total
+                    {t("table.total")}
                   </td>
                   <td className="money px-4 py-3 font-semibold text-pine-dark">
                     {formatMoney(total)}

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import type { MemberTotal, Via } from "@/lib/types";
-import { VIA_LABELS } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/context";
 import { formatDate, formatMoney } from "@/lib/format";
 import { exportImage } from "@/lib/export";
 import { Badge, Button, Card } from "@/components/ui";
@@ -30,18 +30,21 @@ export function Dashboard({
   memberTotals: MemberTotal[];
 }) {
   const widgetRef = useRef<HTMLDivElement>(null);
+  const { t } = useI18n();
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">
-            {isAdmin ? "Group ledger" : `Hi, ${profileName.split(" ")[0]}`}
+            {isAdmin
+              ? t("dashboard.groupLedger")
+              : t("dashboard.hi", { name: profileName.split(" ")[0] })}
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
             {isAdmin
-              ? "Everything the group has saved, at a glance."
-              : "Your savings with the group so far."}
+              ? t("dashboard.adminSubtitle")
+              : t("dashboard.memberSubtitle")}
           </p>
         </div>
         <Button
@@ -51,7 +54,7 @@ export function Dashboard({
             widgetRef.current && exportImage(widgetRef.current, "ledger")
           }
         >
-          <FileImage size={14} /> Save as image
+          <FileImage size={14} /> {t("dashboard.saveAsImage")}
         </Button>
       </div>
 
@@ -68,20 +71,23 @@ export function Dashboard({
             Rp
           </div>
           <p className="money text-[11px] uppercase tracking-[0.3em] text-white/60">
-            Total saldo kelompok
+            {t("dashboard.groupTotalLabel")}
           </p>
           <p className="money mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
             {formatMoney(grandTotal)}
           </p>
           <p className="mt-2 text-sm text-white/60">
-            {entryCount} deposits · {memberTotals.length} members
+            {t("dashboard.summary", {
+              deposits: entryCount,
+              members: memberTotals.length,
+            })}
           </p>
 
           <div className="mt-6 grid grid-cols-3 gap-2 border-t border-white/15 pt-4">
             {(Object.keys(viaTotals) as Via[]).map((via) => (
               <div key={via}>
                 <p className="flex items-center gap-1.5 text-xs text-white/60">
-                  {viaIcons[via]} {VIA_LABELS[via]}
+                  {viaIcons[via]} {t(`via.${via}`)}
                 </p>
                 <p className="money mt-1 text-sm font-medium sm:text-base">
                   {formatMoney(viaTotals[via])}
@@ -95,13 +101,12 @@ export function Dashboard({
         <Card>
           <div className="ledger-row flex items-center justify-between px-4 py-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-              Per member
+              {t("dashboard.perMember")}
             </h2>
           </div>
           {memberTotals.length === 0 && (
             <p className="px-4 py-10 text-center text-sm text-ink-soft">
-              No members yet. Add members from the Users page, then record the
-              first deposit.
+              {t("dashboard.noMembers")}
             </p>
           )}
           <ul>
@@ -119,13 +124,15 @@ export function Dashboard({
                       {m.full_name}
                       {!m.is_active && (
                         <Badge tone="neutral" className="ml-2">
-                          inactive
+                          {t("dashboard.inactive")}
                         </Badge>
                       )}
                     </p>
                     <p className="text-xs text-ink-soft">
-                      {m.entry_count} deposits · last{" "}
-                      {formatDate(m.last_saved_at)}
+                      {t("dashboard.memberLine", {
+                        count: m.entry_count,
+                        date: formatDate(m.last_saved_at),
+                      })}
                     </p>
                   </div>
                 </div>

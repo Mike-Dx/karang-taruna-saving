@@ -2,9 +2,11 @@
 
 import { useActionState } from "react";
 import { loginWithUsername, type LoginState } from "./actions";
+import { useI18n } from "@/lib/i18n/context";
 import { Button, Card, Input, Label } from "@/components/ui";
 
 export default function LoginPage() {
+  const { t } = useI18n();
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
     loginWithUsername,
     null
@@ -17,16 +19,14 @@ export default function LoginPage() {
           <p className="money text-xs uppercase tracking-[0.3em] text-pine">
             Buku Kas
           </p>
-          <h1 className="mt-2 text-3xl font-semibold">Group Savings</h1>
-          <p className="mt-1 text-sm text-ink-soft">
-            Sign in to record and track deposits
-          </p>
+          <h1 className="mt-2 text-3xl font-semibold">{t("login.title")}</h1>
+          <p className="mt-1 text-sm text-ink-soft">{t("login.subtitle")}</p>
         </div>
 
         <Card className="p-6">
           <form action={formAction} className="space-y-4">
             <div>
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">{t("login.username")}</Label>
               <Input
                 id="username"
                 name="username"
@@ -37,7 +37,7 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("login.password")}</Label>
               <Input
                 id="password"
                 name="password"
@@ -54,13 +54,13 @@ export default function LoginPage() {
             )}
 
             <Button type="submit" disabled={pending} className="w-full">
-              {pending ? "Signing in…" : "Sign in"}
+              {pending ? t("login.signingIn") : t("login.signIn")}
             </Button>
           </form>
         </Card>
 
         <p className="mt-4 text-center text-xs text-ink-soft">
-          No account? Ask your group admin to add you.
+          {t("login.noAccount")}
         </p>
       </div>
     </main>

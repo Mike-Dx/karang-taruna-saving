@@ -1,15 +1,15 @@
-import Link from "next/link";
-import { KeyRound } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
-import { ROLE_LABELS } from "@/lib/types";
+import { getT } from "@/lib/i18n/server";
 import { NavLinks } from "@/components/nav-links";
 import { SignOutButton } from "@/components/signout-button";
+import { SettingsModal } from "@/components/settings-modal";
 import { Badge } from "@/components/ui";
 
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const profile = await requireProfile();
+  const { t } = await getT();
 
   return (
     <div className="min-h-dvh">
@@ -25,17 +25,10 @@ export default async function AppLayout({
             <div className="hidden items-center gap-2 md:flex">
               <span className="text-sm text-ink-soft">{profile.full_name}</span>
               <Badge tone={profile.role === "member" ? "neutral" : "pine"}>
-                {ROLE_LABELS[profile.role]}
+                {t(`role.${profile.role}`)}
               </Badge>
             </div>
-            <Link
-              href="/account"
-              title="Account & password"
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-pine-soft hover:text-pine-dark focus-visible:outline-2 focus-visible:outline-pine"
-            >
-              <KeyRound size={15} />
-              <span className="hidden sm:inline">Account</span>
-            </Link>
+            <SettingsModal />
             <SignOutButton />
           </div>
         </div>

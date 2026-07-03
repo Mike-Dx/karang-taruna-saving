@@ -4,19 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/types";
 import { canManageSavings, canManageUsers } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/context";
 import { LayoutDashboard, NotebookPen, PlusCircle, Users } from "lucide-react";
 
 export function NavLinks({ role }: { role: Role }) {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   const links = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/savings", label: "Savings", icon: NotebookPen },
+    { href: "/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { href: "/savings", label: t("nav.savings"), icon: NotebookPen },
     ...(canManageSavings(role)
-      ? [{ href: "/savings/new", label: "New entry", icon: PlusCircle }]
+      ? [{ href: "/savings/new", label: t("nav.newEntry"), icon: PlusCircle }]
       : []),
     ...(canManageUsers(role)
-      ? [{ href: "/users", label: "Users", icon: Users }]
+      ? [{ href: "/users", label: t("nav.users"), icon: Users }]
       : []),
   ];
 

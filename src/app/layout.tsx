@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { I18nProvider } from "@/lib/i18n/context";
+import { getLocale } from "@/lib/i18n/server";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -14,18 +16,20 @@ export const metadata: Metadata = {
   description: "Record and track group savings deposits",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body
         className={`${display.variable} ${body.variable} ${money.variable} antialiased`}
         // Browser extensions (e.g. ColorZilla adds cz-shortcut-listen) inject
         // attributes on <body> before hydration; suppress that one-level warning.
         suppressHydrationWarning
       >
-        {children}
+        <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>
     </html>
   );

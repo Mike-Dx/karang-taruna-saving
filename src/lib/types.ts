@@ -4,6 +4,7 @@ export type Via = "cash" | "transfer" | "ewallet";
 export interface Profile {
   id: string;
   full_name: string;
+  username: string;
   role: Role;
   is_active: boolean;
   created_at: string;

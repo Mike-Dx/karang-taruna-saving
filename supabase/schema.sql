@@ -8,6 +8,7 @@
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
+  username text not null unique,
   role text not null default 'member' check (role in ('superadmin', 'admin', 'member')),
   is_active boolean not null default true,
   created_at timestamptz not null default now()
@@ -32,8 +33,12 @@ create index idx_savings_date on public.savings(saved_at);
 create or replace function public.handle_new_user()
 returns trigger as $$
 begin
-  insert into public.profiles (id, full_name)
-  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', new.email));
+  insert into public.profiles (id, full_name, username)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name', new.email),
+    coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1))
+  );
   return new;
 end;
 $$ language plpgsql security definer;
@@ -99,8 +104,10 @@ group by p.id, p.full_name, p.is_active;
 -- AFTER running this file:
 -- 1. Authentication → Users → "Add user" → create your own account
 --    (email + password, check "Auto confirm").
--- 2. Promote yourself:
---      update public.profiles set role = 'superadmin'
+-- 2. Set your username and promote yourself to superadmin:
+--      update public.profiles
+--      set role = 'superadmin', username = 'your_username'
 --      where full_name = 'your@email.com';
--- 3. Every other user can then be created from the app's Users page.
+-- 3. Every other user can then be created from the app's Users page,
+--    where you'll set their username, email, and password.
 -- ============================================================

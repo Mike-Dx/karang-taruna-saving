@@ -48,6 +48,7 @@ export function UsersManager({
             <thead>
               <tr className="ledger-row bg-paper/60 text-left text-xs font-semibold uppercase tracking-wide text-ink-soft">
                 <th className="px-4 py-3">Name</th>
+                <th className="px-4 py-3">Username</th>
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Role</th>
                 <th className="px-4 py-3">Status</th>
@@ -62,6 +63,9 @@ export function UsersManager({
                     {u.id === myId && (
                       <span className="ml-2 text-xs text-ink-soft">(you)</span>
                     )}
+                  </td>
+                  <td className="money px-4 py-3 text-ink-soft">
+                    @{u.username}
                   </td>
                   <td className="px-4 py-3 text-ink-soft">{u.email}</td>
                   <td className="px-4 py-3">
@@ -135,8 +139,24 @@ function CreateUserForm() {
           <Input id="new-name" name="full_name" required placeholder="Siti Rahma" />
         </div>
         <div>
+          <Label htmlFor="new-username">Username</Label>
+          <Input
+            id="new-username"
+            name="username"
+            required
+            placeholder="siti.rahma"
+            pattern="[a-z0-9_.]+"
+            autoCapitalize="off"
+            autoCorrect="off"
+          />
+        </div>
+        <div>
           <Label htmlFor="new-email">Email</Label>
           <Input id="new-email" name="email" type="email" required />
+          <p className="mt-1 text-xs text-ink-soft">
+            Used internally by Supabase — the member signs in with their
+            username, not this email.
+          </p>
         </div>
         <div>
           <Label htmlFor="new-password">Password</Label>
@@ -220,6 +240,18 @@ function EditUserForm({
             name="full_name"
             required
             defaultValue={user.full_name}
+          />
+        </div>
+        <div>
+          <Label htmlFor="edit-username">Username</Label>
+          <Input
+            id="edit-username"
+            name="username"
+            required
+            pattern="[a-z0-9_.]+"
+            autoCapitalize="off"
+            autoCorrect="off"
+            defaultValue={user.username}
           />
         </div>
         <div>

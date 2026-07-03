@@ -16,8 +16,19 @@ async function requireSuperadmin() {
   return profile;
 }
 
+const usernameField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "Username needs at least 3 characters")
+  .regex(
+    /^[a-z0-9_.]+$/,
+    "Use lowercase letters, numbers, underscore, or dot only"
+  );
+
 const createUserSchema = z.object({
   full_name: z.string().trim().min(2, "Name is too short"),
+  username: usernameField,
   email: z.string().email("Enter a valid email"),
   password: z.string().min(8, "Password needs at least 8 characters"),
   role: z.enum(["superadmin", "admin", "member"]),
@@ -41,16 +52,29 @@ export async function createUser(
     email: parsed.data.email,
     password: parsed.data.password,
     email_confirm: true,
-    user_metadata: { full_name: parsed.data.full_name },
+    user_metadata: {
+      full_name: parsed.data.full_name,
+      username: parsed.data.username,
+    },
   });
   if (error) return { error: error.message };
 
-  // The signup trigger created the profile as 'member' — set requested role.
+  // The signup trigger created the profile as 'member' — set requested
+  // role, name, and username.
   const { error: profileError } = await admin
     .from("profiles")
-    .update({ full_name: parsed.data.full_name, role: parsed.data.role })
+    .update({
+      full_name: parsed.data.full_name,
+      username: parsed.data.username,
+      role: parsed.data.role,
+    })
     .eq("id", data.user.id);
-  if (profileError) return { error: profileError.message };
+  if (profileError) {
+    if (profileError.code === "23505") {
+      return { error: "That username is already taken." };
+    }
+    return { error: profileError.message };
+  }
 
   revalidatePath("/users");
   return { ok: true };
@@ -59,6 +83,7 @@ export async function createUser(
 const updateUserSchema = z.object({
   id: z.string().uuid(),
   full_name: z.string().trim().min(2, "Name is too short"),
+  username: usernameField,
   role: z.enum(["superadmin", "admin", "member"]),
   is_active: z.coerce.boolean(),
   password: z
@@ -86,7 +111,7 @@ export async function updateUser(
   });
   if (!parsed.success) return { error: parsed.error.errors[0].message };
 
-  const { id, full_name, role, is_active, password } = parsed.data;
+  const { id, full_name, username, role, is_active, password } = parsed.data;
 
   if (id === me.id && (role !== "superadmin" || !is_active)) {
     return { error: "You can't demote or deactivate your own account." };
@@ -96,9 +121,14 @@ export async function updateUser(
 
   const { error: profileError } = await admin
     .from("profiles")
-    .update({ full_name, role, is_active })
+    .update({ full_name, username, role, is_active })
     .eq("id", id);
-  if (profileError) return { error: profileError.message };
+  if (profileError) {
+    if (profileError.code === "23505") {
+      return { error: "That username is already taken." };
+    }
+    return { error: profileError.message };
+  }
 
   if (password) {
     const { error: pwError } = await admin.auth.admin.updateUserById(id, {

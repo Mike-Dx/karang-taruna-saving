@@ -13,7 +13,8 @@ Tailwind CSS v4 · TanStack Table · exceljs / jspdf / html-to-image
 - Per-member totals with deposit count and last-deposit date
 - Group total widget (exportable as a PNG)
 - Export the filtered list to Excel, PDF, or image
-- Email + password login with three roles:
+- Email + username + password: members **sign in with a username**; email is
+  stored internally (Supabase requires one) but never used at login. Three roles:
   - **member** — sees only their own deposits and total
   - **admin** — records/edits/deletes deposits for everyone
   - **superadmin** — admin + full user CRUD (create, edit role/password, deactivate, delete)
@@ -25,10 +26,11 @@ Tailwind CSS v4 · TanStack Table · exceljs / jspdf / html-to-image
 2. Open **SQL Editor**, paste the entire contents of `supabase/schema.sql`, run it.
 3. Go to **Authentication → Users → Add user**: create your own account
    (email + password, tick *Auto Confirm User*).
-4. Back in SQL Editor, promote yourself:
+4. Back in SQL Editor, set your username and promote yourself:
 
    ```sql
-   update public.profiles set role = 'superadmin'
+   update public.profiles
+   set role = 'superadmin', username = 'your_username'
    where full_name = 'your@email.com';
    ```
 
@@ -59,6 +61,7 @@ every other user from the **Users** page inside the app.
 
 ```
 supabase/schema.sql              tables, trigger, RLS policies, totals view
+supabase/migration_username_login.sql   run only if you deployed before username login existed
 src/middleware.ts                session refresh + login redirect
 src/lib/supabase/{client,server,admin}.ts
 src/lib/{auth,types,format,export}.ts

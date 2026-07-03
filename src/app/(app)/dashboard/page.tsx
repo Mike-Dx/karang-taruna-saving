@@ -17,7 +17,12 @@ export default async function DashboardPage() {
     supabase.from("savings").select("via, amount"),
   ]);
 
-  const memberTotals = (totals ?? []) as MemberTotal[];
+  const isAdmin = canManageSavings(profile.role);
+  // Members only see themselves in the per-member list; the view lists every
+  // profile (RLS only hides other members' savings, not their profile row).
+  const memberTotals = ((totals ?? []) as MemberTotal[]).filter(
+    (m) => isAdmin || m.member_id === profile.id
+  );
 
   const viaTotals: Record<Via, number> = { cash: 0, transfer: 0, ewallet: 0 };
   (viaRows ?? []).forEach((r) => {
@@ -36,7 +41,7 @@ export default async function DashboardPage() {
   return (
     <Dashboard
       profileName={profile.full_name}
-      isAdmin={canManageSavings(profile.role)}
+      isAdmin={isAdmin}
       grandTotal={grandTotal}
       entryCount={entryCount}
       viaTotals={viaTotals}

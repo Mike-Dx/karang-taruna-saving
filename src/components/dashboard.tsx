@@ -57,7 +57,10 @@ export function Dashboard({
 
       <div ref={widgetRef} className="space-y-6">
         {/* Signature widget: the passbook total */}
-        <Card className="relative overflow-hidden bg-pine-dark p-6 text-white sm:p-8">
+        <div
+          style={{ backgroundColor: "var(--color-pine-dark)" }}
+          className="relative overflow-hidden rounded-lg p-6 text-white shadow-[0_1px_2px_rgba(23,36,31,0.04)] sm:p-8"
+        >
           <div
             aria-hidden
             className="money pointer-events-none absolute -right-4 -top-6 select-none text-[9rem] font-bold leading-none text-white/5"
@@ -86,7 +89,7 @@ export function Dashboard({
               </div>
             ))}
           </div>
-        </Card>
+        </div>
 
         {/* Per-member totals */}
         <Card>

@@ -4,7 +4,7 @@ import { requireProfile } from "@/lib/auth";
 import { canManageSavings, type SavingRow } from "@/lib/types";
 import { SavingsTable } from "@/components/savings-table";
 import { Button } from "@/components/ui";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, FileSpreadsheet } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +33,18 @@ export default async function SavingsPage() {
           </p>
         </div>
         {manage && (
-          <Link href="/savings/new">
-            <Button>
-              <PlusCircle size={16} /> Record deposit
-            </Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/savings/import">
+              <Button variant="secondary">
+                <FileSpreadsheet size={16} /> Import
+              </Button>
+            </Link>
+            <Link href="/savings/new">
+              <Button>
+                <PlusCircle size={16} /> Record deposit
+              </Button>
+            </Link>
+          </div>
         )}
       </div>
 

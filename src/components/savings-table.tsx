@@ -78,7 +78,7 @@ export function SavingsTable({
 
   const columns = useMemo(
     () => [
-      col.accessor((r) => r.member?.full_name ?? "—", {
+      col.accessor((r) => r.member?.full_name ?? "-", {
         id: "member",
         header: t("table.colMember"),
         cell: (info) => <span className="font-medium">{info.getValue()}</span>,

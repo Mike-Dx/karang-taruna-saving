@@ -13,7 +13,7 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body" });
 const money = JetBrains_Mono({ subsets: ["latin"], variable: "--font-money" });
 
 export const metadata: Metadata = {
-  title: "Buku Kas — Group Savings",
+  title: "Buku Kas - Group Savings",
   description: "Record and track group savings deposits",
 };
 

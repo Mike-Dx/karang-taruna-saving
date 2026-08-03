@@ -108,7 +108,7 @@ const en = {
   // Record / edit / import pages
   "new.title": "Record deposit",
   "new.subtitle":
-    "Log money received from a member — cash, transfer, or e-wallet.",
+    "Log money received from a member - cash, transfer, or e-wallet.",
   "edit.title": "Edit deposit",
   "edit.subtitle": "Fix the amount, date, method, or member for this entry.",
   "import.title": "Import from Google Sheets",
@@ -128,11 +128,11 @@ const en = {
   "importForm.sheetFormat": "Sheet format",
   "importForm.formatIntro":
     "The first row must be headers. Required columns (any of these names work):",
-  "importForm.colMember": "— username or full name (also: name, nama, username)",
-  "importForm.colAmount": "— numbers only, e.g. 50000 (also: nominal, jumlah)",
-  "importForm.colDate": "— yyyy-mm-dd or dd/mm/yyyy (also: tanggal, tgl)",
-  "importForm.colVia": "— cash / transfer / ewallet (also: tunai, tf, dompet)",
-  "importForm.colNote": "— optional (also: catatan, keterangan)",
+  "importForm.colMember": "- username or full name (also: name, nama, username)",
+  "importForm.colAmount": "- numbers only, e.g. 50000 (also: nominal, jumlah)",
+  "importForm.colDate": "- yyyy-mm-dd or dd/mm/yyyy (also: tanggal, tgl)",
+  "importForm.colVia": "- cash / transfer / ewallet (also: tunai, tf, dompet)",
+  "importForm.colNote": "- optional (also: catatan, keterangan)",
   "importForm.makeReadable": "Make the sheet readable first",
   "importForm.makeReadableHelp":
     "In Google Sheets: Share → General access → “Anyone with the link” → Viewer.",
@@ -157,20 +157,20 @@ const en = {
   "users.username": "Username",
   "users.emailOptional": "Email (optional)",
   "users.emailHelp":
-    "The member signs in with their username, not email. Leave blank and we’ll generate a placeholder — password resets are done here, not by email.",
+    "The member signs in with their username, not email. Leave blank and we’ll generate a placeholder - password resets are done here, not by email.",
   "users.password": "Password",
   "users.passwordMin": "At least 6 characters",
   "users.role": "Role",
-  "users.roleMemberOpt": "Member — sees only their own savings",
-  "users.roleAdminOpt": "Admin — records deposits for everyone",
-  "users.roleSuperadminOpt": "Superadmin — admin + manages users",
+  "users.roleMemberOpt": "Member - sees only their own savings",
+  "users.roleAdminOpt": "Admin - records deposits for everyone",
+  "users.roleSuperadminOpt": "Superadmin - admin + manages users",
   "users.created": "User created. Share the username and password with them.",
   "users.creating": "Creating…",
   "users.createUser": "Create user",
   "users.editUser": "Edit {name}",
   "users.newPasswordOptional": "New password (optional)",
   "users.keepCurrent": "Leave blank to keep current",
-  "users.activeCanSignIn": "Active — can sign in",
+  "users.activeCanSignIn": "Active - can sign in",
   "users.saving": "Saving…",
   "users.saveChanges": "Save changes",
 
@@ -178,7 +178,7 @@ const en = {
   "account.title": "Account",
   "account.signedInPre": "Signed in as",
   "account.signedInPost":
-    ". You sign in with your username — this only changes your password.",
+    ". You sign in with your username - this only changes your password.",
 
   // Change password
   "pw.title": "Change password",
@@ -300,7 +300,7 @@ const id: Dict = {
   // Record / edit / import pages
   "new.title": "Catat setoran",
   "new.subtitle":
-    "Catat uang yang diterima dari anggota — tunai, transfer, atau dompet digital.",
+    "Catat uang yang diterima dari anggota - tunai, transfer, atau dompet digital.",
   "edit.title": "Ubah setoran",
   "edit.subtitle": "Perbaiki jumlah, tanggal, metode, atau anggota untuk entri ini.",
   "import.title": "Impor dari Google Sheets",
@@ -321,11 +321,11 @@ const id: Dict = {
   "importForm.formatIntro":
     "Baris pertama harus berupa judul kolom. Kolom yang diperlukan (nama mana pun berikut berlaku):",
   "importForm.colMember":
-    "— nama pengguna atau nama lengkap (juga: name, nama, username)",
-  "importForm.colAmount": "— angka saja, mis. 50000 (juga: nominal, jumlah)",
-  "importForm.colDate": "— yyyy-mm-dd atau dd/mm/yyyy (juga: tanggal, tgl)",
-  "importForm.colVia": "— cash / transfer / ewallet (juga: tunai, tf, dompet)",
-  "importForm.colNote": "— opsional (juga: catatan, keterangan)",
+    "- nama pengguna atau nama lengkap (juga: name, nama, username)",
+  "importForm.colAmount": "- angka saja, mis. 50000 (juga: nominal, jumlah)",
+  "importForm.colDate": "- yyyy-mm-dd atau dd/mm/yyyy (juga: tanggal, tgl)",
+  "importForm.colVia": "- cash / transfer / ewallet (juga: tunai, tf, dompet)",
+  "importForm.colNote": "- opsional (juga: catatan, keterangan)",
   "importForm.makeReadable": "Buat lembar dapat dibaca terlebih dahulu",
   "importForm.makeReadableHelp":
     "Di Google Sheets: Bagikan → Akses umum → “Siapa saja yang memiliki link” → Pelihat.",
@@ -350,20 +350,20 @@ const id: Dict = {
   "users.username": "Nama pengguna",
   "users.emailOptional": "Email (opsional)",
   "users.emailHelp":
-    "Anggota masuk dengan nama pengguna, bukan email. Biarkan kosong dan kami akan membuat placeholder — atur ulang kata sandi dilakukan di sini, bukan lewat email.",
+    "Anggota masuk dengan nama pengguna, bukan email. Biarkan kosong dan kami akan membuat placeholder - atur ulang kata sandi dilakukan di sini, bukan lewat email.",
   "users.password": "Kata sandi",
   "users.passwordMin": "Minimal 6 karakter",
   "users.role": "Peran",
-  "users.roleMemberOpt": "Anggota — hanya melihat simpanannya sendiri",
-  "users.roleAdminOpt": "Admin — mencatat setoran untuk semua orang",
-  "users.roleSuperadminOpt": "Superadmin — admin + mengelola pengguna",
+  "users.roleMemberOpt": "Anggota - hanya melihat simpanannya sendiri",
+  "users.roleAdminOpt": "Admin - mencatat setoran untuk semua orang",
+  "users.roleSuperadminOpt": "Superadmin - admin + mengelola pengguna",
   "users.created": "Pengguna dibuat. Bagikan nama pengguna dan kata sandi kepada mereka.",
   "users.creating": "Membuat…",
   "users.createUser": "Buat pengguna",
   "users.editUser": "Ubah {name}",
   "users.newPasswordOptional": "Kata sandi baru (opsional)",
   "users.keepCurrent": "Biarkan kosong untuk tetap sama",
-  "users.activeCanSignIn": "Aktif — dapat masuk",
+  "users.activeCanSignIn": "Aktif - dapat masuk",
   "users.saving": "Menyimpan…",
   "users.saveChanges": "Simpan perubahan",
 
@@ -371,7 +371,7 @@ const id: Dict = {
   "account.title": "Akun",
   "account.signedInPre": "Masuk sebagai",
   "account.signedInPost":
-    ". Anda masuk dengan nama pengguna — ini hanya mengubah kata sandi Anda.",
+    ". Anda masuk dengan nama pengguna - ini hanya mengubah kata sandi Anda.",
 
   // Change password
   "pw.title": "Ubah kata sandi",

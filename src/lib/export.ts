@@ -19,7 +19,7 @@ function stamp() {
 
 function toTableRows(rows: SavingRow[]) {
   return rows.map((r) => ({
-    member: r.member?.full_name ?? "—",
+    member: r.member?.full_name ?? "-",
     amount: Number(r.amount),
     date: r.saved_at,
     via: VIA_LABELS[r.via],
@@ -67,7 +67,7 @@ export async function exportPdf(rows: SavingRow[]) {
   const total = rows.reduce((sum, r) => sum + Number(r.amount), 0);
 
   doc.setFontSize(14);
-  doc.text("Group Savings — Deposit List", 14, 16);
+  doc.text("Group Savings - Deposit List", 14, 16);
   doc.setFontSize(9);
   doc.setTextColor(110);
   doc.text(

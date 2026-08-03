@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n/context";
 import { getLocale } from "@/lib/i18n/server";
+import { RouteProgress } from "@/components/route-progress";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export default async function RootLayout({
         // attributes on <body> before hydration; suppress that one-level warning.
         suppressHydrationWarning
       >
+        <RouteProgress />
         <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>
     </html>

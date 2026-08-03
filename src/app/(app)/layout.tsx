@@ -34,9 +34,9 @@ export default async function AppLayout({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-4 pt-4 pb-8 md:pt-8">
         {/* The header's name + role block is hidden below md, so surface it here instead. */}
-        <Card className="mb-6 flex items-center gap-3 p-3 md:hidden">
+        <Card className="mb-4 flex items-center gap-3 p-3 md:hidden">
           <span className="money flex size-9 shrink-0 items-center justify-center rounded-full bg-pine-soft text-sm font-semibold text-pine-dark">
             {profile.full_name.trim().charAt(0).toUpperCase()}
           </span>

@@ -99,8 +99,17 @@ export async function exportPdf(rows: SavingRow[]) {
 /** Snapshot any DOM element as a PNG (html-to-image). */
 export async function exportImage(el: HTMLElement, name: string) {
   const { toPng } = await import("html-to-image");
+
+  // html-to-image writes its `backgroundColor` option onto the captured
+  // element's own style, not just behind it — so passing one would paint over
+  // an element that already has a background (the pine total card, whose PNG
+  // came out blank paper). Only supply the paper backdrop when the target is
+  // itself transparent, e.g. the deposit-table wrapper.
+  const own = getComputedStyle(el).backgroundColor;
+  const isTransparent = own === "transparent" || own === "rgba(0, 0, 0, 0)";
+
   const dataUrl = await toPng(el, {
-    backgroundColor: "#f5f6f3",
+    ...(isTransparent ? { backgroundColor: "#f5f6f3" } : {}),
     pixelRatio: 2,
   });
   const a = document.createElement("a");

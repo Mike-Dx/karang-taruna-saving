@@ -54,6 +54,12 @@ const en = {
   "dashboard.memberLine": "{count} deposits · last {date}",
   "dashboard.inactive": "inactive",
 
+  // Member detail
+  "member.subtitle": "Every deposit recorded for {name}.",
+  "member.totalLabel": "Total saved",
+  "member.noDeposits": "No deposits recorded yet.",
+  "member.back": "Back to dashboard",
+
   // Savings list
   "savings.title": "Savings",
   "savings.adminSubtitle": "Every deposit recorded for the group.",
@@ -239,6 +245,12 @@ const id: Dict = {
     "Belum ada anggota. Tambahkan anggota dari halaman Pengguna, lalu catat setoran pertama.",
   "dashboard.memberLine": "{count} setoran · terakhir {date}",
   "dashboard.inactive": "nonaktif",
+
+  // Member detail
+  "member.subtitle": "Setiap setoran yang tercatat untuk {name}.",
+  "member.totalLabel": "Total simpanan",
+  "member.noDeposits": "Belum ada setoran yang tercatat.",
+  "member.back": "Kembali ke beranda",
 
   // Savings list
   "savings.title": "Simpanan",

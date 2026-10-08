@@ -6,7 +6,8 @@ import type { Profile, Saving } from "@/lib/types";
 import { today } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
 import type { SavingActionState } from "@/app/(app)/savings/actions";
-import { Button, Card, Input, Label, Select } from "@/components/ui";
+import { Button, Card, Input, Label } from "@/components/ui";
+import { MemberCombobox } from "@/components/member-combobox";
 
 const VIA_OPTIONS = [
   { value: "cash", labelKey: "via.cash" },
@@ -34,21 +35,12 @@ export function SavingForm({
       <form action={formAction} className="space-y-4">
         <div>
           <Label htmlFor="member_id">{t("form.member")}</Label>
-          <Select
+          <MemberCombobox
             id="member_id"
             name="member_id"
-            required
+            members={members}
             defaultValue={initial?.member_id ?? ""}
-          >
-            <option value="" disabled>
-              {t("form.chooseMember")}
-            </option>
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.full_name}
-              </option>
-            ))}
-          </Select>
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">

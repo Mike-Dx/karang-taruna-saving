@@ -38,16 +38,53 @@ export async function middleware(request: NextRequest) {
 
   const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
 
+  if (user) {
+    const lastActivityStr = request.cookies.get("last_activity")?.value;
+    const ONE_HOUR = 60 * 60 * 1000;
+
+    if (lastActivityStr && Date.now() - parseInt(lastActivityStr, 10) > ONE_HOUR) {
+      await supabase.auth.signOut();
+      
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      const redirectResponse = NextResponse.redirect(url);
+      
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      redirectResponse.cookies.delete("last_activity");
+      
+      return redirectResponse;
+    }
+  }
+
   if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
+    const redirectResponse = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+    });
+    return redirectResponse;
   }
 
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
+    const redirectResponse = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+    });
+    return redirectResponse;
+  }
+
+  if (user) {
+    supabaseResponse.cookies.set("last_activity", Date.now().toString(), {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 3600 * 24,
+    });
   }
 
   return supabaseResponse;

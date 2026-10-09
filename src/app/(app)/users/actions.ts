@@ -6,7 +6,11 @@ import { requireProfile } from "@/lib/auth";
 import { canManageUsers } from "@/lib/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type UserActionState = { error?: string; ok?: boolean } | null;
+export type UserActionState = {
+  error?: string;
+  ok?: boolean;
+  credentials?: { username: string; password: string };
+} | null;
 
 async function requireSuperadmin() {
   const profile = await requireProfile();
@@ -90,7 +94,13 @@ export async function createUser(
   }
 
   revalidatePath("/users");
-  return { ok: true };
+  return {
+    ok: true,
+    credentials: {
+      username: parsed.data.username,
+      password: parsed.data.password,
+    },
+  };
 }
 
 const updateUserSchema = z.object({

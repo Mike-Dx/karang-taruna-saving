@@ -3,7 +3,7 @@ import { getT } from "@/lib/i18n/server";
 import { NavLinks } from "@/components/nav-links";
 import { SignOutButton } from "@/components/signout-button";
 import { SettingsModal } from "@/components/settings-modal";
-import { Badge } from "@/components/ui";
+import { Badge, Card } from "@/components/ui";
 
 export default async function AppLayout({
   children,
@@ -34,7 +34,30 @@ export default async function AppLayout({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pt-4 pb-8 md:pt-8">
+        {/* The header's name + role block is hidden below md, so surface it here instead. */}
+        <Card className="mb-4 flex items-center gap-3 p-3 md:hidden">
+          <span className="money flex size-9 shrink-0 items-center justify-center rounded-full bg-pine-soft text-sm font-semibold text-pine-dark">
+            {profile.full_name.trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-ink">
+              {profile.full_name}
+            </p>
+            <p className="truncate text-xs text-ink-soft">
+              @{profile.username}
+            </p>
+          </div>
+          <Badge
+            tone={profile.role === "member" ? "neutral" : "pine"}
+            className="ml-auto shrink-0"
+          >
+            {t(`role.${profile.role}`)}
+          </Badge>
+        </Card>
+
+        {children}
+      </main>
     </div>
   );
 }

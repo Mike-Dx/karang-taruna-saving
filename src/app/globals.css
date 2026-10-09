@@ -10,6 +10,9 @@
   --color-pine: #0e5c49;
   --color-pine-dark: #0a4437;
   --color-pine-soft: #e3efe9;
+  /* Brighter pine, used where the deep ink tone reads as too dim to notice
+     (e.g. the top route-progress bar). */
+  --color-pine-bright: #17a37f;
   --color-brass: #b98a2f;
   --color-brass-soft: #f7efdc;
   --color-danger: #b3402f;

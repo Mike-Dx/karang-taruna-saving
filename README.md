@@ -73,15 +73,93 @@ If you add a dependency (change `package.json`), rerun with `--build` so the
 container reinstalls. The container keeps its own `node_modules`, so your host
 folder and the container never fight over native binaries.
 
-## 3. Deploy to Vercel
+## 3. Deploy with Docker + self-hosted Supabase
 
-1. Push this folder to a Git repo, import it in Vercel.
-2. Add the three environment variables from `.env.example`
-   (Project → Settings → Environment Variables).
-3. Deploy. No other config needed.
+The browser never talks to Supabase: every read/write goes through server
+components and server actions. So all three Supabase variables are
+**server-only runtime env** (no `NEXT_PUBLIC_` prefix), nothing is baked into
+the build, and Supabase itself never has to be reachable from the internet -
+only the app on port 3000 is.
 
-> `SUPABASE_SERVICE_ROLE_KEY` has no `NEXT_PUBLIC_` prefix on purpose -  it must
-> never reach the browser. It is only used inside server actions for user CRUD.
+```
+browser ──HTTPS──▶ reverse proxy ──▶ web :3000 ──(docker network)──▶ kong :8000 ──▶ auth / rest / postgres
+```
+
+### 3.1 Start self-hosted Supabase
+
+```bash
+git clone --depth 1 https://github.com/supabase/supabase
+cd supabase/docker
+cp .env.example .env
+```
+
+Edit that `.env` - **never keep the defaults**:
+
+- `POSTGRES_PASSWORD`, `JWT_SECRET` (32+ chars), `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD`
+- `ANON_KEY` and `SERVICE_ROLE_KEY`: generate them from your `JWT_SECRET`
+  (key generator in the Supabase self-hosting docs)
+- `DISABLE_SIGNUP=true` - users are only created from the app's Users page
+
+In that stack's `docker-compose.yml`, bind Kong to localhost only so Studio and
+the API aren't public: change its port to `127.0.0.1:8000:8000`.
+
+```bash
+docker compose up -d     # creates the `supabase_default` network the app joins
+```
+
+### 3.2 Create the schema and first user
+
+1. Open Studio at http://localhost:8000 (dashboard login from the `.env`).
+2. **SQL Editor** - run all of `supabase/schema.sql`.
+3. **Authentication → Users → Add user**, tick *Auto Confirm User*.
+4. Promote it with the SQL from step 1.4 above.
+
+### 3.3 Run the app
+
+In this project, create `.env` (read by compose; already git-ignored):
+
+```bash
+SUPABASE_ANON_KEY=<ANON_KEY from step 3.1>
+SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY from step 3.1>
+```
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The app is at http://localhost:3000. `SUPABASE_URL` is set to
+`http://kong:8000` in `docker-compose.prod.yml` (the in-network address).
+
+### 3.4 Put it on the web
+
+Expose **only port 3000**, over HTTPS (auth cookies need it), e.g.:
+
+- **Caddy** on a VPS: `your.domain { reverse_proxy localhost:3000 }` - automatic certificates.
+- **Cloudflare Tunnel** from your own machine - no open ports.
+
+Postgres (5432) and Kong (8000) stay private.
+
+### 3.5 Backups
+
+Add before real data goes in, e.g. a nightly cron:
+
+```bash
+docker exec supabase-db pg_dump -U postgres postgres | gzip > backup-$(date +%F).sql.gz
+```
+
+### Updating
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+### Alternative: Vercel + cloud Supabase
+
+Import the repo in Vercel, add the three variables from `.env.example`, deploy.
+
+> `SUPABASE_SERVICE_ROLE_KEY` bypasses RLS - keep it out of the repo and out of
+> any client code. It is only used inside server actions for login lookup and user CRUD.
 
 ## Project map
 
@@ -89,7 +167,7 @@ folder and the container never fight over native binaries.
 supabase/schema.sql              tables, trigger, RLS policies, totals view
 supabase/migration_username_login.sql   run only if you deployed before username login existed
 src/middleware.ts                session refresh + login redirect
-src/lib/supabase/{client,server,admin}.ts
+src/lib/supabase/{server,admin}.ts
 src/lib/{auth,types,format,export}.ts
 src/app/(auth)/login/            sign-in page
 src/app/(app)/dashboard/         total widget + per-member totals

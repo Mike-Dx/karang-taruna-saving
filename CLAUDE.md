@@ -14,12 +14,14 @@ npm run lint     # next lint — NOTE: no ESLint config exists yet, so this
 
 There is no test suite. Type check with `npx tsc --noEmit` (fast) or a full `next build`; tsconfig is `noEmit`, `strict`.
 
+Production: `docker compose -f docker-compose.prod.yml up -d --build` builds the standalone `Dockerfile` and joins self-hosted Supabase's `supabase_default` network (`SUPABASE_URL=http://kong:8000`); keys come from `.env`. Full steps in README §3.
+
 `docker compose up --build` runs the same `next dev` in a container (`Dockerfile.dev`) against the same cloud Supabase. Compose deliberately avoids `env_file` — Next.js loads the bind-mounted `.env.local` itself, since Docker's parser can append `\r` to values and break auth.
 
 ## Environment
 
 Copy `.env.example` → `.env.local` and fill three values from Supabase → Project Settings → API:
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — client-safe.
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY` — server-only too (runtime env, not baked into the build). The browser never talks to Supabase; everything goes through server components/actions.
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only, no `NEXT_PUBLIC_` prefix on purpose. It bypasses RLS and must never reach the browser.
 
 Database setup: run `supabase/schema.sql` once in the Supabase SQL Editor, then create the first user in the Supabase dashboard and manually promote them to `superadmin` (see the comment block at the end of `schema.sql`). All other users are created from the app's Users page. `supabase/migration_username_login.sql` is a one-off catch-up for databases created before username login existed; new setups only need `schema.sql`.
@@ -28,9 +30,8 @@ Database setup: run `supabase/schema.sql` once in the Supabase SQL Editor, then 
 
 Next.js 15 App Router + Supabase (Postgres, Auth, RLS). Tailwind CSS v4. TypeScript path alias `@/*` → `src/*`.
 
-**Three Supabase clients — pick deliberately (`src/lib/supabase/`):**
+**Two Supabase clients — pick deliberately (`src/lib/supabase/`). There is intentionally no browser client:**
 - `server.ts` `createClient()` — request-scoped, reads the session cookie, respects RLS. Default for reads/writes inside server components and server actions.
-- `client.ts` `createClient()` — browser client (anon key), also under RLS.
 - `admin.ts` `createAdminClient()` — service-role, **bypasses RLS**, `server-only`. Used solely for username→email login lookup and superadmin user CRUD.
 
 **Auth flow is username-based even though Supabase requires email.** Login (`src/app/(auth)/login/actions.ts`) takes a username, uses the admin client to look up the profile → `getUserById` → email, then signs in on the *request-scoped server client* so the session cookie lands on the response. `src/middleware.ts` refreshes the session and redirects unauthenticated users to `/login` (and authenticated users away from it). `requireProfile()` in `src/lib/auth.ts` is the gate every protected page/action calls — it redirects to `/login` if there's no user or the profile is inactive.

@@ -1,0 +1,23 @@
+# Production: the app container talks to self-hosted Supabase over the
+# private Docker network, so Supabase (Kong :8000) never has to be public.
+#
+#   1. Start Supabase first (its stack creates the `supabase_default` network).
+#   2. docker compose -f docker-compose.prod.yml up -d --build
+services:
+  web:
+    build: .
+    container_name: group-savings-web
+    ports:
+      - "3000:3000"
+    environment:
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?set in .env}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?set in .env}
+    networks:
+      - supabase
+    restart: unless-stopped
+
+networks:
+  supabase:
+    external: true
+    name: supabase_default

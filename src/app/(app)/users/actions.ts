@@ -34,7 +34,7 @@ const createUserSchema = z.object({
   full_name: z.string().trim().min(2, "Name is too short"),
   username: usernameField,
   // Email is optional. Members sign in by username and never receive mail,
-  // but Supabase Auth requires a unique identifier — so when this is left
+  // but Supabase Auth requires a unique identifier -  so when this is left
   // blank we synthesize `username@noemail.invalid` below.
   email: z
     .string()
@@ -76,7 +76,7 @@ export async function createUser(
   });
   if (error) return { error: error.message };
 
-  // The signup trigger created the profile as 'member' — set requested
+  // The signup trigger created the profile as 'member' -  set requested
   // role, name, and username.
   const { error: profileError } = await admin
     .from("profiles")
@@ -176,7 +176,7 @@ export async function deleteUser(id: string): Promise<{ error?: string }> {
 
   const admin = createAdminClient();
 
-  // Refuse if the member still has deposits — deactivate instead, so history stays intact.
+  // Refuse if the member still has deposits -  deactivate instead, so history stays intact.
   const { count } = await admin
     .from("savings")
     .select("id", { count: "exact", head: true })

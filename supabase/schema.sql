@@ -1,5 +1,5 @@
 -- ============================================================
--- Group Savings — Supabase schema
+-- Group Savings -  Supabase schema
 -- Run this whole file in the Supabase SQL Editor (once).
 -- ============================================================
 

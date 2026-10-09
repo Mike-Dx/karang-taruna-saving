@@ -47,9 +47,12 @@ export default function LoginPage() {
               />
             </div>
 
-            {state?.error && (
-              <p className="rounded-md bg-danger-soft px-3 py-2 text-xs text-danger">
-                {state.error}
+            {state?.errorKey && (
+              <p
+                role="alert"
+                className="rounded-md bg-danger-soft px-3 py-2 text-xs text-danger"
+              >
+                {t(state.errorKey)}
               </p>
             )}
 

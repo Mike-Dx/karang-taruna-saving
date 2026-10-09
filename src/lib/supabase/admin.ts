@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * Service-role client. Bypasses RLS — server side ONLY.
+ * Service-role client. Bypasses RLS -  server side ONLY.
  * Used exclusively by the superadmin user-management actions.
  */
 export function createAdminClient() {

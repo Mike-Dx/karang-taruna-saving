@@ -205,6 +205,26 @@ const en = {
   "login.signingIn": "Signing in…",
   "login.signIn": "Sign in",
   "login.noAccount": "No account? Ask your group admin to add you.",
+
+  // Login failures. Only `credentials` is deliberately vague - the rest name
+  // the real cause so nobody retypes a correct password at a down database.
+  "login.error.missingFields": "Enter your username and password.",
+  "login.error.credentials":
+    "Username or password doesn't match. Check both and try again.",
+  "login.error.deactivated":
+    "This account has been deactivated. Ask your group admin to reactivate it.",
+  "login.error.unconfirmed":
+    "This account's email hasn't been confirmed yet. Ask your group admin to confirm it.",
+  "login.error.rateLimited":
+    "Too many sign-in attempts. Wait a minute and try again.",
+  "login.error.unavailable":
+    "Can't reach the server right now. Check your connection and try again in a moment.",
+  "login.error.serverError":
+    "The sign-in service returned an error. It's not your password - try again shortly.",
+  "login.error.misconfigured":
+    "The app isn't configured correctly (missing Supabase keys). Contact your administrator.",
+  "login.error.unexpected":
+    "Something went wrong while signing in. Try again, and tell your admin if it keeps happening.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -405,6 +425,24 @@ const id: Dict = {
   "login.signingIn": "Sedang masuk…",
   "login.signIn": "Masuk",
   "login.noAccount": "Belum punya akun? Minta admin kelompok Anda menambahkan Anda.",
+
+  "login.error.missingFields": "Masukkan nama pengguna dan kata sandi Anda.",
+  "login.error.credentials":
+    "Nama pengguna atau kata sandi tidak cocok. Periksa keduanya lalu coba lagi.",
+  "login.error.deactivated":
+    "Akun ini telah dinonaktifkan. Minta admin kelompok Anda mengaktifkannya kembali.",
+  "login.error.unconfirmed":
+    "Email akun ini belum dikonfirmasi. Minta admin kelompok Anda mengonfirmasinya.",
+  "login.error.rateLimited":
+    "Terlalu banyak percobaan masuk. Tunggu sebentar lalu coba lagi.",
+  "login.error.unavailable":
+    "Server tidak dapat dihubungi saat ini. Periksa koneksi Anda dan coba lagi sebentar lagi.",
+  "login.error.serverError":
+    "Layanan masuk mengembalikan kesalahan. Ini bukan soal kata sandi Anda - coba lagi sebentar lagi.",
+  "login.error.misconfigured":
+    "Aplikasi belum dikonfigurasi dengan benar (kunci Supabase tidak ada). Hubungi administrator Anda.",
+  "login.error.unexpected":
+    "Terjadi kesalahan saat masuk. Coba lagi, dan beri tahu admin Anda jika terus terjadi.",
 };
 
 export const dictionaries: Record<Locale, Dict> = { en, id };

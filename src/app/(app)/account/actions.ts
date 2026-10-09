@@ -46,7 +46,7 @@ export async function changeOwnPassword(
 
   // Validate the current password by attempting a sign-in with it. On success
   // this just refreshes the same user's session cookie; on failure the session
-  // is left untouched. This is our only authorization check — no email reset.
+  // is left untouched. This is our only authorization check -  no email reset.
   const { error: verifyError } = await supabase.auth.signInWithPassword({
     email: user.email,
     password: current_password,
@@ -56,7 +56,7 @@ export async function changeOwnPassword(
   }
 
   // Update through the admin client so it works regardless of whether the
-  // project has "secure password change" (email reauth) turned on — these
+  // project has "secure password change" (email reauth) turned on -  these
   // accounts have no real inbox.
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(user.id, {

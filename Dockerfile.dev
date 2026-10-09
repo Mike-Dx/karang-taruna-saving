@@ -1,4 +1,4 @@
-# Development image — hot reload via `next dev`.
+# Development image -  hot reload via `next dev`.
 # For production you'd use a multi-stage build; this is tuned for local iteration.
 FROM node:20-alpine
 

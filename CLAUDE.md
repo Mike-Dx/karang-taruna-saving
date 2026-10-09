@@ -8,10 +8,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev      # local dev server at http://localhost:3000
 npm run build    # production build
 npm run start    # serve the production build
-npm run lint     # next lint (ESLint)
+npm run lint     # next lint — NOTE: no ESLint config exists yet, so this
+                 # drops into an interactive setup prompt rather than linting
 ```
 
-There is no test suite. Type checking happens through `next build` (tsconfig is `noEmit`, `strict`).
+There is no test suite. Type check with `npx tsc --noEmit` (fast) or a full `next build`; tsconfig is `noEmit`, `strict`.
+
+`docker compose up --build` runs the same `next dev` in a container (`Dockerfile.dev`) against the same cloud Supabase. Compose deliberately avoids `env_file` — Next.js loads the bind-mounted `.env.local` itself, since Docker's parser can append `\r` to values and break auth.
 
 ## Environment
 
@@ -19,7 +22,7 @@ Copy `.env.example` → `.env.local` and fill three values from Supabase → Pro
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — client-safe.
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only, no `NEXT_PUBLIC_` prefix on purpose. It bypasses RLS and must never reach the browser.
 
-Database setup: run `supabase/schema.sql` once in the Supabase SQL Editor, then create the first user in the Supabase dashboard and manually promote them to `superadmin` (see the comment block at the end of `schema.sql`). All other users are created from the app's Users page.
+Database setup: run `supabase/schema.sql` once in the Supabase SQL Editor, then create the first user in the Supabase dashboard and manually promote them to `superadmin` (see the comment block at the end of `schema.sql`). All other users are created from the app's Users page. `supabase/migration_username_login.sql` is a one-off catch-up for databases created before username login existed; new setups only need `schema.sql`.
 
 ## Architecture
 
@@ -42,7 +45,13 @@ Because RLS filters rows, the same query returns different data per role — a `
 
 **Data model:** `profiles` (1:1 with `auth.users`, auto-created by the `handle_new_user` trigger on signup) and `savings` (deposits). `member_totals` is a per-member aggregate view. Amounts are `numeric(15,2)`, displayed as IDR via `src/lib/format.ts` (`Intl.NumberFormat("id-ID")`) — change that file to switch currency.
 
-**Routes** (App Router groups): `(auth)/login`, and under `(app)`: `dashboard` (group total widget + per-member totals), `savings` (list/new/`[id]/edit`/import), `users` (superadmin CRUD). Each feature dir keeps its `actions.ts` (server actions) next to its `page.tsx`.
+**Routes** (App Router groups): `(auth)/login`, and under `(app)`: `dashboard` (group total widget + per-member totals), `savings` (list/new/`[id]/edit`/import), `users` (superadmin CRUD), `account` (change own password). Each feature dir keeps its `actions.ts` (server actions) next to its `page.tsx`.
+
+**i18n is homegrown and cookie-driven (`src/lib/i18n/`).** `dictionaries.ts` holds flat dotted keys per locale (`en`, `id`) plus `translate()`; the same lookup runs on both sides. Server components call `await getT()` (`server.ts`, reads the `locale` cookie); client components call `useI18n()` from `context.tsx`, whose provider is mounted in the root layout with the server-read locale so there's no hydration mismatch. `setLocale()` in `actions.ts` writes the cookie. Adding a locale means adding an entry to `LOCALES`/`LOCALE_LABELS` and a dictionary with the same key set as `en`. Note `VIA_LABELS` / `ROLE_LABELS` in `types.ts` are still English constants used for exports — UI code should prefer `t("via.*")` / `t("role.*")`.
+
+**Export/report generation is client-side** (`src/lib/export.ts`, `"use client"`): xlsx via exceljs, PDF via jspdf + jspdf-autotable, PNG via html-to-image. It exports whatever rows the TanStack table currently has filtered, so filtering logic lives in `savings-table.tsx` and exports just consume its output.
+
+**Styling** is Tailwind v4 with the palette and fonts declared in an `@theme` block in `src/app/globals.css` (`pine`, `ink`, `ink-soft`, `paper`, `line`, `brass`, …) — no `tailwind.config`. Use those token names rather than raw hex, and the `.money` class for amounts (tabular figures). Shared primitives live in `src/components/ui.tsx`.
 
 ## Conventions
 

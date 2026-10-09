@@ -1,4 +1,4 @@
-# Buku Kas — Group Savings
+# Buku Kas -  Group Savings
 
 A group savings app: admins record deposits members hand over (cash, bank
 transfer, or e-wallet); everyone can see the ledger according to their role.
@@ -15,9 +15,9 @@ Tailwind CSS v4 · TanStack Table · exceljs / jspdf / html-to-image
 - Export the filtered list to Excel, PDF, or image
 - Email + username + password: members **sign in with a username**; email is
   stored internally (Supabase requires one) but never used at login. Three roles:
-  - **member** — sees only their own deposits and total
-  - **admin** — records/edits/deletes deposits for everyone
-  - **superadmin** — admin + full user CRUD (create, edit role/password, deactivate, delete)
+  - **member** -  sees only their own deposits and total
+  - **admin** -  records/edits/deletes deposits for everyone
+  - **superadmin** -  admin + full user CRUD (create, edit role/password, deactivate, delete)
 - Role enforcement in two layers: server actions **and** Postgres Row Level Security
 
 ## 1. Supabase setup (~5 minutes)
@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Sign in at http://localhost:3000 with the account from step 3 — then create
+Sign in at http://localhost:3000 with the account from step 3 -  then create
 every other user from the **Users** page inside the app.
 
 ### Or run it in Docker (points at the same cloud Supabase)
@@ -58,7 +58,7 @@ docker compose up --build
 ```
 
 Open http://localhost:3000. This runs `next dev` inside the container with hot
-reload — edit files on your machine and the browser refreshes automatically.
+reload -  edit files on your machine and the browser refreshes automatically.
 
 Common commands:
 
@@ -80,7 +80,7 @@ folder and the container never fight over native binaries.
    (Project → Settings → Environment Variables).
 3. Deploy. No other config needed.
 
-> `SUPABASE_SERVICE_ROLE_KEY` has no `NEXT_PUBLIC_` prefix on purpose — it must
+> `SUPABASE_SERVICE_ROLE_KEY` has no `NEXT_PUBLIC_` prefix on purpose -  it must
 > never reach the browser. It is only used inside server actions for user CRUD.
 
 ## Project map
@@ -102,7 +102,7 @@ src/components/                  table, forms, dashboard, UI primitives
 
 - Amounts are stored as `numeric(15,2)` and displayed as IDR
   (`Intl.NumberFormat("id-ID")`). Change `src/lib/format.ts` for another currency.
-- Deleting a user who already has deposits is blocked — deactivate instead, so
+- Deleting a user who already has deposits is blocked -  deactivate instead, so
   the ledger history stays intact.
 - Members are read-only by design: RLS only lets `admin`/`superadmin` write to
   `savings`, even if someone calls the Supabase API directly with the anon key.
